@@ -1,3 +1,7 @@
+
+
+
+
 # Название проекта
 
 Одной-двумя фразами: что делает сервис и для кого.
@@ -33,6 +37,24 @@
 1. Установить Ollama и скачать модель: `ollama pull название-модели`
 2. 
 3. 
+
+ 
+## Запуск
+Установить Ollama и скачать модель: `ollama pull qwen2.5:7b`
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+ 
+Открыть: http://127.0.0.1:8000
+
+## Модель
+Нужна Ollama и модель qwen2.5:7b: ollama pull qwen2.5:7b
+
+## Что пока заглушки
+- extract.py: распознавание фото
+- llm.py, parse_receipt: разбор чека моделью
+- storage.py: база данных
 
 ## Структура репозитория
 
