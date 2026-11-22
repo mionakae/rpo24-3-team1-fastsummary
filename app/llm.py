@@ -1,4 +1,4 @@
-
+import json
 import httpx
  
  
@@ -16,10 +16,19 @@ def ask_model(prompt: str) -> str:
     return response.json()["message"]["content"]
 
 def summarize(text: str) -> dict:
-    # ЗАГЛУШКА: потом здесь будет запрос к модели
-    return {
-        "title": "Конспект документа",
-        "summary": "Краткое содержание: документ описывает...",
-        "key_points": ["пункт 1", "пункт 2", "пункт 3"],
-    }
-    
+    prompt = (
+        "Ты — ассистент по конспектированию. Верни без пояснений:\n"
+        '{"title": "...", "summary": "...", "key_points": ["...", "..."]}\n\n'
+        f"Текст:\n{text}"
+    )
+    raw = ask_model(prompt)
+    try:
+        cleaned = raw.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        data = json.loads(cleaned)
+        return {
+            "title": data.get("title", "Без названия"),
+            "summary": data.get("summary", ""),
+            "key_points": data.get("key_points", []),
+        }
+    except json.JSONDecodeError:
+        return {"title": "Конспект", "summary": raw, "key_points": []}
