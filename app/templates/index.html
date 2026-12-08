@@ -1,11 +1,182 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><meta charset="utf-8"><title>Конспектирование файлов</title></head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastSummary - Умный конспект</title>
+    <!-- Подключаем HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Адаптивность для узких экранов */
+        .container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* Визуальная иерархия: заголовки */
+        h1 {
+            color: #1a1a1a;
+            margin-top: 0;
+            font-size: 26px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+
+        /* Формы */
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #444;
+        }
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #bbb;
+            border-radius: 8px;
+            box-sizing: border-box;
+            background-color: #fafafa;
+            cursor: pointer;
+        }
+
+        /* Доступность с клавиатуры (фокус) */
+        input[type="file"]:focus, button:focus {
+            outline: 3px solid #0056b3;
+            outline-offset: 2px;
+            border-color: #0056b3;
+        }
+
+        /* Главное действие */
+        .btn-primary {
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover { background-color: #004494; }
+
+        /* Индикатор загрузки (Состояние: Обработка) */
+        .htmx-indicator {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #0056b3;
+            font-weight: bold;
+            padding: 15px;
+            background: #eef5ff;
+            border-radius: 8px;
+        }
+        /* HTMX автоматически показывает индикатор во время запроса */
+        .htmx-request .htmx-indicator { display: block; }
+        .htmx-request .btn-primary { opacity: 0.7; pointer-events: none; }
+
+        /* Блок результата (приходит из бэкенда) */
+        #result-area { margin-top: 30px; }
+        .summary-box {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #28a745;
+        }
+        .summary-box h3 { margin-top: 0; color: #1a1a1a; }
+        .summary-box ul { padding-left: 20px; }
+        
+        .btn-copy {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-copy:hover { background-color: #218838; }
+
+        /* Блок ошибки (приходит из бэкенда) */
+        .error-box {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #dc3545;
+        }
+        
+        /* Мобильная версия */
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            h1 { font-size: 22px; }
+        }
+    </style>
+</head>
 <body>
- <h1>Конспектирование файлов</h1>
-<form action="/api/summaries" method="post" enctype="multipart/form-data">
-  <input type="file" name="file" required>
-  <button type="submit">Сделать конспект</button>
-</form>
+
+<div class="container">
+    <h1>FastSummary</h1>
+    <p class="subtitle">Загрузите текстовый файл (.txt), чтобы нейросеть сделала краткий конспект.</p>
+
+    <!-- Форма отправляет файл через HTMX -->
+    <form hx-post="/api/summaries" 
+          hx-target="#result-area" 
+          hx-indicator="#loading"
+          hx-encoding="multipart/form-data">
+        
+        <div class="form-group">
+            <label for="file">Выберите файл (TXT):</label>
+            <!-- name="file" должно совпадать с параметром в FastAPI -->
+            <input type="file" id="file" name="file" accept=".txt" required>
+        </div>
+
+        <button type="submit" class="btn-primary">Сделать конспект</button>
+    </form>
+
+    <!-- Состояние: Обработка -->
+    <div id="loading" class="htmx-indicator">
+        ⏳ Нейросеть (qwen2.5:7b) анализирует текст. Пожалуйста, подождите...
+    </div>
+
+    <!-- Сюда HTMX вставит результат или ошибку -->
+    <div id="result-area"></div>
+</div>
+
+<script>
+    // Функция копирования 
+    function copyToClipboard() {
+        // Берем текст из блока, который мы сформируем на бэкенде
+        const text = document.getElementById('summary-text').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById('copy-btn');
+            btn.innerText = "Скопировано!";
+            setTimeout(() => { btn.innerText = "Скопировать текст"; }, 2000);
+        });
+    }
+</script>
+
 </body>
 </html>
