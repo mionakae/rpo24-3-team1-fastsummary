@@ -9,10 +9,21 @@
     <!-- Подключаем HTMX -->
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
     <style>
-        /* Кастомная анимация для спиннера */
+        /* По умолчанию индикатор скрыт */
         .htmx-indicator { display: none; }
-        .htmx-request .htmx-indicator { display: flex; }
+        
+        /* HTMX добавляет класс htmx-request прямо на элемент с id="loading" */
+        #loading.htmx-request { display: flex; }
+        
+        /* Пока идет запрос, кнопка становится полупрозрачной и некликабельной */
         .htmx-request .btn-submit { opacity: 0.5; pointer-events: none; }
+        
+        /* Плавное появление результата */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
     </style>
 </head>
 <body class="bg-gradient-to-br from-slate-900 to-slate-800 min-h-screen flex items-center justify-center p-4 font-sans text-slate-800">
