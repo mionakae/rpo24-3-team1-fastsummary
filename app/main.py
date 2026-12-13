@@ -13,17 +13,17 @@ def index():
 @app.post("/api/summaries", response_class=HTMLResponse)
 async def add_summary(file: UploadFile = File(...)):
     data = await file.read()
-    text = extract.extract_text(data)
+    text = extract.extract_text(data, file.filename)
 
     # Состояние: Ошибка (ФТ-02)
-    if text == "Файл пустой.":
-        return """
-        <div class="error-box">
-            <strong>Ошибка:</strong> Загруженный файл пуст или не удалось распознать текст.<br>
-            Убедитесь, что файл не пустой и имеет кодировку UTF-8 или Windows-1251.
-        </div>
-        <p style="margin-top: 10px; color: #666;">Попробуйте загрузить другой файл.</p>
-        """
+    if text == "Файл пустой." or text == "Неподдерживаемый язык." or text == "Ошибка чтения файла.":
+            error_msg = "Загруженный файл пуст или не удалось распознать текст." if text == "Файл пустой." else "Язык документа не поддерживается (только RU/EN)."
+            return f"""
+            <div class="error-box">
+                <strong>Ошибка:</strong> {error_msg}<br>
+                Убедитесь, что файл не пустой и имеет поддерживаемый формат (PDF, DOCX, TXT).
+            </div>
+            """
     
     summary = llm.summarize(text)
     saved = storage.save(summary)
