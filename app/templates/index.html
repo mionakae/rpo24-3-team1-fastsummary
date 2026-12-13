@@ -4,179 +4,75 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FastSummary - Умный конспект</title>
+    <!-- Подключаем Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Подключаем HTMX -->
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            color: #333;
-            line-height: 1.6;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-
-        /* Адаптивность для узких экранов */
-        .container {
-            background: #ffffff;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 800px;
-        }
-
-        /* Визуальная иерархия: заголовки */
-        h1 {
-            color: #1a1a1a;
-            margin-top: 0;
-            font-size: 26px;
-        }
-        .subtitle {
-            color: #666;
-            margin-bottom: 25px;
-            font-size: 15px;
-        }
-
-        /* Формы */
-        .form-group { margin-bottom: 20px; }
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #444;
-        }
-        input[type="file"] {
-            width: 100%;
-            padding: 12px;
-            border: 2px dashed #bbb;
-            border-radius: 8px;
-            box-sizing: border-box;
-            background-color: #fafafa;
-            cursor: pointer;
-        }
-
-        /* Доступность с клавиатуры (фокус) */
-        input[type="file"]:focus, button:focus {
-            outline: 3px solid #0056b3;
-            outline-offset: 2px;
-            border-color: #0056b3;
-        }
-
-        /* Главное действие */
-        .btn-primary {
-            background-color: #0056b3;
-            color: white;
-            border: none;
-            padding: 14px 24px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            width: 100%;
-            transition: background-color 0.2s;
-        }
-        .btn-primary:hover { background-color: #004494; }
-
-        /* Индикатор загрузки (Состояние: Обработка) */
-        .htmx-indicator {
-            display: none;
-            text-align: center;
-            margin-top: 20px;
-            color: #0056b3;
-            font-weight: bold;
-            padding: 15px;
-            background: #eef5ff;
-            border-radius: 8px;
-        }
-        /* HTMX автоматически показывает индикатор во время запроса */
-        .htmx-request .htmx-indicator { display: block; }
-        .htmx-request .btn-primary { opacity: 0.7; pointer-events: none; }
-
-        /* Блок результата (приходит из бэкенда) */
-        #result-area { margin-top: 30px; }
-        .summary-box {
-            background-color: #f8f9fa;
-            padding: 20px;
-            border-radius: 8px;
-            border-left: 5px solid #28a745;
-        }
-        .summary-box h3 { margin-top: 0; color: #1a1a1a; }
-        .summary-box ul { padding-left: 20px; }
-        
-        .btn-copy {
-            background-color: #28a745;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-top: 15px;
-            font-weight: bold;
-            transition: 0.2s;
-        }
-        .btn-copy:hover { background-color: #218838; }
-
-        /* Блок ошибки (приходит из бэкенда) */
-        .error-box {
-            background-color: #f8d7da;
-            color: #721c24;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 5px solid #dc3545;
-        }
-        
-        /* Мобильная версия */
-        @media (max-width: 600px) {
-            .container { padding: 15px; }
-            h1 { font-size: 22px; }
-        }
+        /* Кастомная анимация для спиннера */
+        .htmx-indicator { display: none; }
+        .htmx-request .htmx-indicator { display: flex; }
+        .htmx-request .btn-submit { opacity: 0.5; pointer-events: none; }
     </style>
 </head>
-<body>
+<body class="bg-gradient-to-br from-slate-900 to-slate-800 min-h-screen flex items-center justify-center p-4 font-sans text-slate-800">
 
-<div class="container">
-    <h1>FastSummary</h1>
-    <p class="subtitle">Загрузите текстовый файл (.txt), чтобы нейросеть сделала краткий конспект.</p>
-
-    <!-- Форма отправляет файл через HTMX -->
-    <form hx-post="/api/summaries" 
-          hx-target="#result-area" 
-          hx-indicator="#loading"
-          hx-encoding="multipart/form-data">
+    <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-8 w-full max-w-2xl transition-all duration-300">
         
-        <div class="form-group">
-            <label for="file">Выберите файл (TXT):</label>
-            <!-- name="file" должно совпадать с параметром в FastAPI -->
-            <input type="file" id="file" name="file" accept=".txt" required>
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 mb-2">
+                FastSummary ✨
+            </h1>
+            <p class="text-slate-500 text-sm">Загрузите документ (PDF, DOCX, TXT), и нейросеть выделит главное.</p>
         </div>
 
-        <button type="submit" class="btn-primary">Сделать конспект</button>
-    </form>
+        <!-- Form -->
+        <form hx-post="/api/summaries" 
+              hx-target="#result-area" 
+              hx-indicator="#loading"
+              hx-encoding="multipart/form-data"
+              class="space-y-6">
+            
+            <div class="relative border-2 border-dashed border-slate-300 hover:border-blue-500 transition-colors rounded-xl p-8 text-center bg-slate-50 group">
+                <input type="file" id="file" name="file" accept=".txt,.pdf,.doc,.docx" required
+                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                <div class="pointer-events-none flex flex-col items-center">
+                    <svg class="w-12 h-12 text-slate-400 group-hover:text-blue-500 mb-3 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    <span class="text-slate-600 font-medium">Нажмите или перетащите файл сюда</span>
+                    <span class="text-xs text-slate-400 mt-1">Поддерживаются форматы: PDF, DOCX, TXT</span>
+                </div>
+            </div>
 
-    <!-- Состояние: Обработка -->
-    <div id="loading" class="htmx-indicator">
-        ⏳ Нейросеть (qwen2.5:7b) анализирует текст. Пожалуйста, подождите...
+            <button type="submit" class="btn-submit w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg hover:shadow-blue-500/30 transition-all transform hover:-translate-y-0.5">
+                Сделать конспект
+            </button>
+        </form>
+
+        <!-- Loading -->
+        <div id="loading" class="htmx-indicator mt-6 flex-col items-center justify-center p-4 bg-blue-50 rounded-xl text-blue-700">
+            <svg class="animate-spin h-6 w-6 text-blue-600 mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            <span class="font-medium">Qwen 2.5:7b анализирует текст...</span>
+        </div>
+
+        <!-- Result Area -->
+        <div id="result-area" class="mt-8"></div>
     </div>
 
-    <!-- Сюда HTMX вставит результат или ошибку -->
-    <div id="result-area"></div>
-</div>
-
-<script>
-    // Функция копирования 
-    function copyToClipboard() {
-        // Берем текст из блока, который мы сформируем на бэкенде
-        const text = document.getElementById('summary-text').innerText;
-        navigator.clipboard.writeText(text).then(() => {
-            const btn = document.getElementById('copy-btn');
-            btn.innerText = "Скопировано!";
-            setTimeout(() => { btn.innerText = "Скопировать текст"; }, 2000);
-        });
-    }
-</script>
-
+    <script>
+        function copyToClipboard() {
+            const text = document.getElementById('summary-text').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById('copy-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = "✅ Скопировано!";
+                btn.classList.replace('bg-emerald-600', 'bg-emerald-500');
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.replace('bg-emerald-500', 'bg-emerald-600');
+                }, 2000);
+            });
+        }
+    </script>
 </body>
 </html>
