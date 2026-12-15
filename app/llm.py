@@ -25,10 +25,10 @@ def ask_model(prompt: str) -> str:
     return response.json()["message"]["content"]
 
 
-def _parse_json(raw: str) -> dict:
-    cleaned = raw.strip()
+def _parse_json(raw: str) -> dict: #функция для очистки json файла, парсер ответа модели
+    cleaned = raw.strip() #от пробелов и лишних переносов
     cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
-    cleaned = re.sub(r"\s*```$", "", cleaned)
+    cleaned = re.sub(r"\s*```$", "", cleaned) #убирает символы-обертку json файла ок...
     try:
         return json.loads(cleaned)
     except json.JSONDecodeError:
