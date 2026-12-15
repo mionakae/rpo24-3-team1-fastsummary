@@ -43,10 +43,12 @@
               hx-target="#result-area" 
               hx-indicator="#loading"
               hx-encoding="multipart/form-data"
+              hx-disabled-elt="find button"
+              hx-on::response-error="alert('Ошибка сервера! Проверь логи терминала.')"
               class="space-y-6">
             
             <div class="relative border-2 border-dashed border-slate-300 hover:border-blue-500 transition-colors rounded-xl p-8 text-center bg-slate-50 group">
-                <input type="file" id="file" name="file" accept=".txt,.pdf,.doc,.docx" required
+                <input type="file" id="file" name="file" accept=".txt,.pdf,.docx" required
                        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                 <div class="pointer-events-none flex flex-col items-center">
                     <svg class="w-12 h-12 text-slate-400 group-hover:text-blue-500 mb-3 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
@@ -58,6 +60,26 @@
             <button type="submit" class="btn-submit w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg hover:shadow-blue-500/30 transition-all transform hover:-translate-y-0.5">
                 Сделать конспект
             </button>
+                    <!-- Форма для ввода текста -->
+        <form hx-post="/api/summaries-text"
+              hx-target="#result-area"
+              hx-indicator="#loading"
+              hx-disabled-elt="find button"
+              hx-on::response-error="alert('Ошибка сервера! Проверь логи терминала.')"
+              class="space-y-3 mt-6">
+
+            <label for="text" class="block text-sm font-semibold text-slate-700">
+                Или вставьте текст вручную:
+            </label>
+            <textarea id="text" name="text" rows="5" required
+                      placeholder="Вставьте сюда текст на русском или английском..."
+                      class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-y"></textarea>
+
+            <button type="submit"
+                    class="btn-submit w-full bg-slate-700 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-xl transition-all">
+                Сделать конспект из текста
+            </button>
+        </form>
         </form>
 
         <!-- Loading -->
