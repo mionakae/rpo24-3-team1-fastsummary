@@ -11,13 +11,13 @@
     <style>
         /* По умолчанию индикатор скрыт */
         .htmx-indicator { display: none; }
-        
+
         /* HTMX добавляет класс htmx-request прямо на элемент с id="loading" */
         #loading.htmx-request { display: flex; }
-        
+
         /* Пока идет запрос, кнопка становится полупрозрачной и некликабельной */
         .htmx-request .btn-submit { opacity: 0.5; pointer-events: none; }
-        
+
         /* Плавное появление результата */
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
@@ -29,24 +29,24 @@
 <body class="bg-gradient-to-br from-slate-900 to-slate-800 min-h-screen flex items-center justify-center p-4 font-sans text-slate-800">
 
     <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-8 w-full max-w-2xl transition-all duration-300">
-        
+
         <!-- Header -->
         <div class="text-center mb-8">
             <h1 class="text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 mb-2">
                 FastSummary ✨
             </h1>
-            <p class="text-slate-500 text-sm">Загрузите документ (PDF, DOCX, TXT), и нейросеть выделит главное.</p>
+            <p class="text-slate-500 text-sm">Загрузите документ (PDF, DOCX, TXT) или вставьте текст — нейросеть выделит главное.</p>
         </div>
 
-        <!-- Form -->
-        <form hx-post="/api/summaries" 
-              hx-target="#result-area" 
+        <!-- Форма 1: загрузка файла -->
+        <form hx-post="/api/summaries"
+              hx-target="#result-area"
               hx-indicator="#loading"
               hx-encoding="multipart/form-data"
               hx-disabled-elt="find button"
               hx-on::response-error="alert('Ошибка сервера! Проверь логи терминала.')"
               class="space-y-6">
-            
+
             <div class="relative border-2 border-dashed border-slate-300 hover:border-blue-500 transition-colors rounded-xl p-8 text-center bg-slate-50 group">
                 <input type="file" id="file" name="file" accept=".txt,.pdf,.docx" required
                        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
@@ -60,7 +60,9 @@
             <button type="submit" class="btn-submit w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg hover:shadow-blue-500/30 transition-all transform hover:-translate-y-0.5">
                 Сделать конспект
             </button>
-                    <!-- Форма для ввода текста -->
+        </form>
+
+        <!-- Форма 2: ввод текста (ФТ-03) -->
         <form hx-post="/api/summaries-text"
               hx-target="#result-area"
               hx-indicator="#loading"
@@ -79,7 +81,6 @@
                     class="btn-submit w-full bg-slate-700 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-xl transition-all">
                 Сделать конспект из текста
             </button>
-        </form>
         </form>
 
         <!-- Loading -->
