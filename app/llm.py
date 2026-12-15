@@ -8,6 +8,10 @@ def ask_model(prompt: str) -> str:
         json={
             "model": "qwen2.5:7b",
             "stream": False,
+            "options": {
+                "num_ctx": 16384,   # ~30–40 страниц текста
+                "temperature": 0.2  
+            },
             "messages": [{"role": "user", "content": prompt}],
         },
         timeout=120,
