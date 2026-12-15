@@ -1,4 +1,9 @@
 fastapi
-uvicorn
-python-multipart
+uvicorn[standard]
 httpx
+PyMuPDF
+python-docx
+jinja2
+python-multipart
+pytesseract
+Pillow
