@@ -19,11 +19,11 @@ async def add_summary(file: UploadFile = File(...)):
     if text == "Файл пустой." or text == "Неподдерживаемый язык." or text == "Ошибка чтения файла.":
             error_msg = "Загруженный файл пуст или не удалось распознать текст." if text == "Файл пустой." else "Язык документа не поддерживается (только RU/EN)."
             return f"""
-            <div class="error-box">
-                <strong>Ошибка:</strong> {error_msg}<br>
-                Убедитесь, что файл не пустой и имеет поддерживаемый формат (PDF, DOCX, TXT).
-            </div>
-            """
+<div class="mt-6 bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-xl animate-fade-in">
+    <strong class="font-bold">Ошибка:</strong> {error_msg}<br>
+    <span class="text-sm">Убедитесь, что файл не пустой, не повреждён и имеет формат TXT, PDF или DOCX (RU/EN).</span>
+</div>
+"""
     
     summary = llm.summarize(text)
     
